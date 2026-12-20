@@ -1,0 +1,10 @@
+{
+  "name": "Super Business Calculator",
+  "short_name": "Super Business",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f8",
+  "theme_color": "#0f766e",
+  "description": "Offline shop calculator, billing, inventory, expenses and reports",
+  "icons": []
+}

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e"><meta name="description" content="Offline shop calculator, billing, inventory and business reports">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Super Business Calculator</title>
+<style>
+:root{--bg:#f3f6f8;--card:#fff;--ink:#17252b;--muted:#687980;--brand:#0f766e;--line:#e5ecee;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:82px}
+header{background:linear-gradient(135deg,#115e59,#0f766e);color:white;padding:22px 18px 24px;border-radius:0 0 24px 24px}
+header .top{display:flex;justify-content:space-between;align-items:center}h1{font-size:21px;margin:0}header p{margin:7px 0 0;color:#d1fae5;font-size:13px}
+main{padding:16px;max-width:720px;margin:auto}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:-7px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 3px 12px #142c3510}
+.stat small{color:var(--muted)}.stat strong{display:block;font-size:22px;margin-top:5px}
+.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:15px 0}
+.action{border:0;background:white;border-radius:15px;padding:17px 12px;text-align:left;box-shadow:0 2px 10px #142c350c;color:var(--ink);font:inherit}
+.action b{display:block;margin-top:8px}.action span{font-size:23px}
+h2{font-size:18px;margin:18px 0 10px}.muted{color:var(--muted);font-size:13px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{border:0;background:none;color:var(--muted);font-size:11px;padding:5px;min-width:54px}nav button.active{color:var(--brand);font-weight:700}
+input,select{width:100%;padding:12px;border:1px solid #d7e1e4;border-radius:10px;background:white;font:inherit;margin:5px 0 10px}
+label{font-size:13px;color:var(--muted)}button.primary,.primary{background:var(--brand);color:white;border:0;border-radius:10px;padding:12px 15px;font:600 14px system-ui;cursor:pointer}
+button.secondary{background:#e6f4f2;color:#0f766e;border:0;border-radius:10px;padding:10px 12px;font:600 13px system-ui}
+.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}.item{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.pill{font-size:11px;background:#e6f4f2;color:#0f766e;padding:4px 8px;border-radius:99px}
+.hidden{display:none!important}.total{font-size:25px;font-weight:750;color:var(--brand)}.danger{color:var(--red);background:#fff0ef;border:0;padding:7px 9px;border-radius:8px}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+@media(min-width:600px){.actions{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="top"><h1>Super Business Calculator</h1><span class="pill">OFFLINE</span></div><p id="greeting">Your shop, simplified.</p></header>
+<main>
+<section id="dashboard">
+<div class="stats">
+<div class="card stat"><small>Today's sales</small><strong id="dashSales">₹0.00</strong></div>
+<div class="card stat"><small>Total expenses</small><strong id="dashExpenses">₹0.00</strong></div>
+<div class="card stat"><small>Products</small><strong id="dashProducts">0</strong></div>
+<div class="card stat"><small>Estimated balance</small><strong id="dashBalance">₹0.00</strong></div>
+</div>
+<h2>Quick actions</h2><div class="actions">
+<button class="action" onclick="show('calculator')"><span>🧮</span><b>Smart calculator</b><small class="muted">Calculate item totals</small></button>
+<button class="action" onclick="show('billing')"><span>🧾</span><b>Create bill</b><small class="muted">Save a sale</small></button>
+<button class="action" onclick="show('inventory')"><span>📦</span><b>Inventory</b><small class="muted">Manage products</small></button>
+<button class="action" onclick="show('expenses')"><span>💸</span><b>Expenses</b><small class="muted">Track spending</small></button>
+<button class="action" onclick="show('reports')"><span>📊</span><b>Reports</b><small class="muted">Business overview</small></button>
+</div><p class="muted">Your records are stored on this device. Export a backup regularly.</p>
+</section>
+<section id="calculator" class="hidden"><h2>Smart calculator</h2><div class="panel">
+<label>Item name (optional)</label><input id="calcName" placeholder="e.g. Rice">
+<div class="row"><div><label>Price per unit (₹)</label><input id="calcPrice" type="number" min="0" step=".01" placeholder="0"></div><div><label>Quantity</label><input id="calcQty" type="number" min="0" step=".01" value="1"></div></div>
+<label>Discount (₹)</label><input id="calcDiscount" type="number" min="0" step=".01" value="0">
+<p class="muted">Total</p><div class="total" id="calcTotal">₹0.00</div><button class="primary" onclick="addCalcToBill()">Add to bill</button>
+</div></section>
+<section id="billing" class="hidden"><h2>Create bill</h2><div class="panel">
+<label>Customer name</label><input id="customer" placeholder="Walk-in customer">
+<label>Choose product</label><select id="billProduct"></select>
+<div class="row"><div><label>Quantity</label><input id="billQty" type="number" min=".01" step=".01" value="1"></div><div style="display:flex;align-items:end"><button class="primary" style="width:100%" onclick="addBillItem()">Add item</button></div></div>
+<div id="billItems" class="muted">No items added yet.</div>
+<label>Discount (₹)</label><input id="billDiscount" type="number" min="0" value="0">
+<p class="muted">Bill total</p><div class="total" id="billTotal">₹0.00</div>
+<button class="primary" onclick="saveBill()">Save sale</button>
+</div><h2>Recent bills</h2><div class="panel" id="billHistory"></div></section>
+<section id="inventory" class="hidden"><h2>Inventory</h2><div class="panel">
+<label>Product name</label><input id="prodName" placeholder="Product name">
+<div class="row"><div><label>Selling price (₹)</label><input id="prodPrice" type="number" min="0" step=".01" placeholder="0"></div><div><label>Stock quantity</label><input id="prodStock" type="number" min="0" step=".01" placeholder="0"></div></div>
+<button class="primary" onclick="addProduct()">Save product</button></div><h2>Products</h2><div class="panel" id="productList"></div></section>
+<section id="expenses" class="hidden"><h2>Add expense</h2><div class="panel">
+<label>Expense description</label><input id="expenseName" placeholder="e.g. Shop rent">
+<label>Amount (₹)</label><input id="expenseAmount" type="number" min=".01" step=".01" placeholder="0">
+<button class="primary" onclick="addExpense()">Save expense</button></div><h2>Expense history</h2><div class="panel" id="expenseList"></div></section>
+<section id="reports" class="hidden"><h2>Business reports</h2><div class="stats">
+<div class="card stat"><small>All-time sales</small><strong id="reportSales">₹0</strong></div>
+<div class="card stat"><small>All-time expenses</small><strong id="reportExpenses">₹0</strong></div>
+<div class="card stat"><small>Estimated net</small><strong id="reportNet">₹0</strong></div>
+<div class="card stat"><small>Invoices</small><strong id="reportBills">0</strong></div></div>
+<h2>Data backup</h2><div class="panel"><p class="muted">Download a JSON copy of your products, sales and expenses. Keep it somewhere safe.</p><button class="primary" onclick="backup()">Export backup</button><label style="display:block;margin-top:15px">Restore backup</label><input type="file" id="restoreFile" accept="application/json" onchange="restore(event)"></div></section>
+</main>
+<nav>
+<button class="active" data-page="dashboard" onclick="show('dashboard')">⌂<br>Home</button>
+<button data-page="calculator" onclick="show('calculator')">＋<br>Calculate</button>
+<button data-page="billing" onclick="show('billing')">▤<br>Billing</button>
+<button data-page="inventory" onclick="show('inventory')">▦<br>Stock</button>
+<button data-page="reports" onclick="show('reports')">▥<br>Reports</button>
+</nav>
+<script>
+const KEY='sbc-data-v1';let db=JSON.parse(localStorage.getItem(KEY)||'{"products":[],"bills":[],"expenses":[]}');let draft=[];
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function show(page){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(page).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));render()}
+function addProduct(){let name=prodName.value.trim(),price=+prodPrice.value,stock=+prodStock.value;if(!name||price<0||!prodPrice.value||stock<0||!prodStock.value)return alert('Enter a product name, valid price and stock.');db.products.push({id:Date.now(),name,price,stock});prodName.value=prodPrice.value=prodStock.value='';persist()}
+function addExpense(){let name=expenseName.value.trim(),amount=+expenseAmount.value;if(!name||amount<=0)return alert('Enter description and a positive amount.');db.expenses.unshift({name,amount,date:new Date().toISOString()});expenseName.value=expenseAmount.value='';persist()}
+function addBillItem(){let p=db.products.find(x=>x.id===+billProduct.value),q=+billQty.value;if(!p||q<=0)return alert('Add a product and valid quantity first.');if(q>p.stock)return alert('Not enough stock available.');draft.push({id:p.id,name:p.name,price:p.price,qty:q});billQty.value=1;renderDraft()}
+function addCalcToBill(){let name=calcName.value.trim()||'Item',price=+calcPrice.value,qty=+calcQty.value;if(price<0||!calcPrice.value||qty<=0)return alert('Enter a valid price and quantity.');draft.push({id:null,name,price,qty});show('billing');renderDraft()}
+function renderDraft(){billItems.innerHTML=draft.length?draft.map((x,i)=>`<div class="item"><span>${esc(x.name)} × ${x.qty}</span><b>${money(x.price*x.qty)} <button class="danger" onclick="draft.splice(${i},1);renderDraft()">×</button></b></div>`).join(''):'No items added yet.';billTotal.textContent=money(Math.max(0,draft.reduce((s,x)=>s+x.price*x.qty,0)-(+billDiscount.value||0)))}
+function saveBill(){if(!draft.length)return alert('Add at least one item.');let subtotal=draft.reduce((s,x)=>s+x.price*x.qty,0),discount=+billDiscount.value||0;if(discount<0||discount>subtotal)return alert('Check discount amount.');for(let x of draft){if(x.id){let p=db.products.find(p=>p.id===x.id);if(!p||p.stock<x.qty)return alert('Stock changed. Please review the bill.')}}draft.forEach(x=>{if(x.id)db.products.find(p=>p.id===x.id).stock-=x.qty});db.bills.unshift({customer:customer.value.trim()||'Walk-in customer',items:draft,total:subtotal-discount,discount,date:new Date().toISOString()});draft=[];customer.value='';billDiscount.value=0;renderDraft();persist();alert('Sale saved successfully.')}
+function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='super-business-calculator-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.products)||!Array.isArray(d.bills)||!Array.isArray(d.expenses))throw 0;if(confirm('Replace current data with this backup?')){db=d;persist();alert('Backup restored.')}}catch{alert('Invalid backup file.')}};r.readAsText(f)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){let sales=db.bills.reduce((s,b)=>s+b.total,0),expenses=db.expenses.reduce((s,e)=>s+e.amount,0),today=new Date().toDateString(),todaySales=db.bills.filter(b=>new Date(b.date).toDateString()===today).reduce((s,b)=>s+b.total,0);
+dashSales.textContent=money(todaySales);dashExpenses.textContent=money(expenses);dashProducts.textContent=db.products.length;dashBalance.textContent=money(sales-expenses);
+reportSales.textContent=money(sales);reportExpenses.textContent=money(expenses);reportNet.textContent=money(sales-expenses);reportBills.textContent=db.bills.length;
+productList.innerHTML=db.products.length?db.products.map(p=>`<div class="item"><span><b>${esc(p.name)}</b><br><small class="muted">${money(p.price)} · Stock: ${p.stock}</small></span><button class="danger" onclick="deleteProduct(${p.id})">Delete</button></div>`).join(''):'<div class="empty">No products yet.</div>';
+billProduct.innerHTML='<option value="">Select product</option>'+db.products.map(p=>`<option value="${p.id}">${esc(p.name)} — ${money(p.price)} (Stock ${p.stock})</option>`).join('');
+expenseList.innerHTML=db.expenses.length?db.expenses.map(e=>`<div class="item"><span>${esc(e.name)}<br><small class="muted">${new Date(e.date).toLocaleDateString()}</small></span><b>${money(e.amount)}</b></div>`).join(''):'<div class="empty">No expenses yet.</div>';
+billHistory.innerHTML=db.bills.length?db.bills.slice(0,20).map((b,i)=>`<div class="item"><span><b>${esc(b.customer)}</b><br><small class="muted">${new Date(b.date).toLocaleString()} · ${b.items.length} items</small></span><b>${money(b.total)}</b></div>`).join(''):'<div class="empty">No bills yet.</div>';renderDraft()}
+function deleteProduct(id){if(confirm('Delete this product? Past bills will remain.')){db.products=db.products.filter(p=>p.id!==id);persist()}}
+['calcPrice','calcQty','calcDiscount'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{let t=Math.max(0,(+calcPrice.value||0)*(+calcQty.value||0)-(+calcDiscount.value||0));calcTotal.textContent=money(t)}));
+billDiscount.addEventListener('input',renderDraft);render();
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
